@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photochemistry — An Interactive Simulator</title>
+<meta name="description" content="An interactive, illustrative visual simulator for photochemistry: photon energy, the Beer-Lambert law, the Jablonski diagram, HOMO-LUMO excitation, quantum yield and photolysis.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Photochemistry</h1>
+  <p class="subtitle">Light in, chemistry out: an interactive simulator</p>
+  <p class="intro">A photon is a packet of light with a definite energy. When a molecule absorbs one, the energy can be re-emitted as light, lost as heat, or spent breaking and making bonds. Tap any highlighted element or button in the five panels below to open an explanation. Every number comes from a cited source or from a stated calculation.</p>
+</header>
+
+<main>
+  <!-- 1. Principles -->
+  <section class="panel" id="principles">
+    <h2>1. Principles: photons and absorption</h2>
+    <p class="lede">A photon's energy depends only on its wavelength: <span class="eq">E = h&nu; = hc/&lambda;</span>. Shorter wavelength means a more energetic photon.</p>
+
+    <h3>Photon energy</h3>
+    <div class="spectrum-wrap">
+      <div class="spectrum" id="spectrum-bar" aria-hidden="true"></div>
+      <input type="range" id="wl-slider" min="200" max="800" step="1" value="400" aria-label="Wavelength in nanometres">
+      <div class="slider-labels"><span>200 nm (UV)</span><span>400 nm</span><span>700 nm</span><span>800 nm (IR)</span></div>
+    </div>
+    <div class="readouts">
+      <div class="readout"><span class="ro-label">Wavelength</span><span class="ro-value" id="wl-value">400 nm</span><span class="ro-sub" id="region-label">violet</span></div>
+      <div class="readout"><span class="ro-label">Frequency</span><span class="ro-value" id="freq-value">7.50 &times; 10<sup>14</sup> Hz</span></div>
+      <div class="readout"><span class="ro-label">Photon energy</span><span class="ro-value" id="e-ev">3.10 eV</span><span class="ro-sub" id="e-kjmol">299 kJ/mol</span></div>
+      <div class="readout"><span class="ro-label">Enough to break a C&ndash;C bond (347 kJ/mol)?</span><span class="ro-value" id="cc-bond">No</span></div>
+    </div>
+    <div class="popup-row">
+      <button type="button" class="chip" data-popup="photons">What is a photon?</button>
+      <button type="button" class="chip" data-popup="spectrum">The electromagnetic spectrum</button>
+    </div>
+
+    <h3>The Beer&ndash;Lambert law</h3>
+    <p class="lede">Light passing through a solution is absorbed in proportion to concentration and path length: <span class="eq">A = &epsilon;cl</span>, and the transmitted fraction is <span class="eq">T = 10<sup>&minus;A</sup></span>.</p>
+    <div class="bl-wrap">
+      <svg id="cuvette" viewBox="0 0 360 150" role="img" aria-label="Cuvette with a light beam passing through">
+        <rect x="10" y="55" width="60" height="14" fill="#f4c542" id="beam-in"/>
+        <text x="8" y="45" font-size="11" fill="currentColor">I&#8320; = 100</text>
+        <rect x="70" y="35" width="110" height="90" fill="#e8f0f8" stroke="#64748b" stroke-width="2"/>
+        <rect x="76" y="70" width="98" height="49" fill="#3b82f6" id="liquid" opacity="0.55"/>
+        <rect x="180" y="55" width="60" height="14" fill="#f4c542" id="beam-out" opacity="0.1"/>
+        <text x="246" y="45" font-size="11" fill="currentColor">I = <tspan id="beam-out-label">10</tspan></text>
+        <text x="70" y="140" font-size="11" fill="currentColor">path length l = <tspan id="bl-l-label">1.0</tspan> cm</text>
+      </svg>
+      <div class="bl-controls">
+        <div class="preset-row" role="group" aria-label="Absorber strength">
+          <button type="button" class="chip preset" data-eps="500">Weak &epsilon; = 500</button>
+          <button type="button" class="chip preset" data-eps="5000">Moderate &epsilon; = 5,000</button>
+          <button type="button" class="chip preset active" data-eps="50000">Strong &epsilon; = 50,000</button>
+        </div>
+        <label>Concentration c = <span id="c-value">20</span> &micro;M
+          <input type="range" id="c-slider" min="0" max="100" step="1" value="20" aria-label="Concentration in micromolar">
+        </label>
+        <label>Path length l = <span id="l-value">1.0</span> cm
+          <input type="range" id="l-slider" min="0.1" max="2" step="0.1" value="1" aria-label="Path length in centimetres">
+        </label>
+      </div>
+    </div>
+    <div class="readouts">
+      <div class="readout"><span class="ro-label">Absorbance A = &epsilon;cl</span><span class="ro-value" id="a-value">1.00</span></div>
+      <div class="readout"><span class="ro-label">Transmittance T = 10<sup>&minus;A</sup></span><span class="ro-value" id="t-value">10.0%</span></div>
+      <div class="readout"><span class="ro-label">Light absorbed</span><span class="ro-value" id="abs-value">90.0%</span></div>
+    </div>
+    <div class="popup-row">
+      <button type="button" class="chip" data-popup="beer-lambert">The Beer&ndash;Lambert law</button>
+    </div>
+  </section>
+
+  <!-- 2. Jablonski -->
+  <section class="panel" id="excitation">
+    <h2>2. Excitation: the Jablonski diagram</h2>
+    <p class="lede">Absorption lifts a molecule to an excited electronic state. What happens next is a race between competing pathways, each with its own timescale. Tap a transition arrow to see what it is.</p>
+    <svg id="jablonski" viewBox="0 0 640 380" role="img" aria-label="Jablonski diagram with singlet and triplet states">
+      <defs>
+        <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#2563eb"/></marker>
+        <marker id="arr-violet" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/></marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#16a34a"/></marker>
+        <marker id="arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#dc2626"/></marker>
+        <marker id="arr-grey" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#64748b"/></marker>
+      </defs>
+      <!-- level labels -->
+      <text x="14" y="336" font-size="13" font-weight="600" fill="currentColor">S&#8320;</text>
+      <text x="14" y="176" font-size="13" font-weight="600" fill="currentColor">S&#8321;</text>
+      <text x="14" y="86" font-size="13" font-weight="600" fill="currentColor">S&#8322;</text>
+      <text x="596" y="256" font-size="13" font-weight="600" fill="currentColor">T&#8321;</text>
+      <!-- electronic levels -->
+      <line x1="70" y1="330" x2="620" y2="330" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="70" y1="170" x2="620" y2="170" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="70" y1="80" x2="620" y2="80" stroke="currentColor" stroke-width="2.5"/>
+      <line x1="470" y1="250" x2="620" y2="250" stroke="currentColor" stroke-width="2.5"/>
+      <!-- vibrational sublevels -->
+      <line x1="70" y1="312" x2="300" y2="312" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      <line x1="70" y1="294" x2="300" y2="294" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      <line x1="70" y1="152" x2="300" y2="152" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      <line x1="70" y1="134" x2="300" y2="134" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      <line x1="70" y1="62" x2="300" y2="62" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      <line x1="470" y1="232" x2="620" y2="232" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+      <!-- absorption S0 -> S1 -->
+      <g class="jx" data-popup="jx-abs" tabindex="0" role="button" aria-label="Absorption to S1">
+        <rect x="138" y="135" width="24" height="195" fill="#fff" fill-opacity="0"/>
+        <line x1="150" y1="326" x2="150" y2="140" stroke="#2563eb" stroke-width="10" opacity="0"/>
+        <line x1="150" y1="326" x2="150" y2="140" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+        <text x="158" y="230" font-size="11" fill="#2563eb">absorption</text>
+      </g>
+      <!-- absorption S0 -> S2 -->
+      <g class="jx" data-popup="jx-abs" tabindex="0" role="button" aria-label="Absorption to S2">
+        <rect x="203" y="62" width="24" height="268" fill="#fff" fill-opacity="0"/>
+        <line x1="215" y1="326" x2="215" y2="68" stroke="#7c3aed" stroke-width="10" opacity="0"/>
+        <line x1="215" y1="326" x2="215" y2="68" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arr-violet)"/>
+        <text x="222" y="200" font-size="11" fill="#7c3aed">absorption</text>
+      </g>
+      <!-- vibrational relaxation in S1 -->
+      <g class="jx" data-popup="jx-vr" tabindex="0" role="button" aria-label="Vibrational relaxation">
+        <rect x="294" y="118" width="70" height="28" fill="#fff" fill-opacity="0"/>
+        <path d="M300,138 q6,-6 12,0 t12,0 t12,0 t12,0" fill="none" stroke="#64748b" stroke-width="8" opacity="0"/>
+        <path d="M300,138 q6,-6 12,0 t12,0 t12,0 t12,0" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arr-grey)"/>
+        <text x="300" y="122" font-size="11" fill="#64748b">vibrational relaxation</text>
+      </g>
+      <!-- internal conversion S1 -> S0 -->
+      <g class="jx" data-popup="jx-ic" tabindex="0" role="button" aria-label="Internal conversion">
+        <rect x="368" y="168" width="24" height="165" fill="#fff" fill-opacity="0"/>
+        <path d="M380,174 q8,14 4,28 t-2,28 t2,28 t-2,28" fill="none" stroke="#64748b" stroke-width="8" opacity="0"/>
+        <path d="M380,174 q8,14 4,28 t-2,28 t2,28 t-2,28" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-grey)"/>
+        <text x="372" y="255" font-size="11" fill="#64748b" text-anchor="end">internal conversion</text>
+      </g>
+      <!-- fluorescence S1 -> S0 -->
+      <g class="jx" data-popup="jx-fl" tabindex="0" role="button" aria-label="Fluorescence">
+        <rect x="458" y="168" width="24" height="164" fill="#fff" fill-opacity="0"/>
+        <line x1="470" y1="174" x2="470" y2="326" stroke="#16a34a" stroke-width="10" opacity="0"/>
+        <line x1="470" y1="174" x2="470" y2="326" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-green)"/>
+        <text x="478" y="255" font-size="11" fill="#16a34a">fluorescence</text>
+      </g>
+      <!-- intersystem crossing S1 -> T1 -->
+      <g class="jx" data-popup="jx-isc" tabindex="0" role="button" aria-label="Intersystem crossing">
+        <rect x="494" y="168" width="68" height="76" fill="#fff" fill-opacity="0"/>
+        <path d="M500,174 q10,10 20,20 t20,20 t16,16" fill="none" stroke="#64748b" stroke-width="8" opacity="0"/>
+        <path d="M500,174 q10,10 20,20 t20,20 t16,16" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-grey)"/>
+        <text x="500" y="196" font-size="11" fill="#64748b">ISC</text>
+      </g>
+      <!-- phosphorescence T1 -> S0 -->
+      <g class="jx" data-popup="jx-ph" tabindex="0" role="button" aria-label="Phosphorescence">
+        <rect x="568" y="248" width="24" height="84" fill="#fff" fill-opacity="0"/>
+        <line x1="580" y1="254" x2="580" y2="326" stroke="#dc2626" stroke-width="10" opacity="0"/>
+        <line x1="580" y1="254" x2="580" y2="326" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arr-red)"/>
+        <text x="572" y="292" font-size="11" fill="#dc2626" text-anchor="end">phosphorescence</text>
+      </g>
+      <text x="70" y="368" font-size="11" fill="currentColor" opacity="0.65">Straight arrows: light absorbed or emitted. Wavy arrows: energy lost as heat. Energy increases upwards.</text>
+    </svg>
+    <div class="popup-row">
+      <button type="button" class="chip" data-popup="kasha">Kasha&rsquo;s rule</button>
+      <button type="button" class="chip" data-popup="jx-times">Timescales at a glance</button>
+    </div>
+  </section>
+
+  <!-- 3. HOMO-LUMO -->
+  <section class="panel" id="orbitals">
+    <h2>3. Quantum chemistry: HOMO&ndash;LUMO excitation</h2>
+    <p class="lede">A molecule absorbs a photon only when the photon's energy matches the gap between its highest occupied molecular orbital (HOMO) and its lowest unoccupied one (LUMO). Set the gap, pick a photon, and fire it.</p>
+    <svg id="hl-svg" viewBox="0 0 640 300" role="img" aria-label="HOMO-LUMO excitation diagram">
+      <line x1="120" y1="230" x2="520" y2="230" stroke="currentColor" stroke-width="3"/>
+      <line x1="120" y1="110" x2="520" y2="110" stroke="currentColor" stroke-width="3"/>
+      <text x="90" y="236" font-size="13" font-weight="600" fill="currentColor">HOMO</text>
+      <text x="90" y="116" font-size="13" font-weight="600" fill="currentColor">LUMO</text>
+      <text x="530" y="236" font-size="12" fill="currentColor" id="hl-gap-label">&Delta;E = 3.10 eV</text>
+      <circle id="e-down" cx="300" cy="216" r="11" fill="#2563eb"/>
+      <text id="e-down-t" x="300" y="220" font-size="12" text-anchor="middle" fill="#fff">&darr;</text>
+      <circle id="e-up" cx="340" cy="216" r="11" fill="#2563eb"/>
+      <text id="e-up-t" x="340" y="220" font-size="12" text-anchor="middle" fill="#fff">&uarr;</text>
+      <g id="hl-photon" opacity="0">
+        <path d="M60,170 q10,-10 20,0 t20,0 t20,0" fill="none" stroke="#f59e0b" stroke-width="3"/>
+        <text x="30" y="150" font-size="12" fill="#b45309">h&nu;</text>
+      </g>
+      <text id="hl-state" x="320" y="280" font-size="13" text-anchor="middle" fill="currentColor">Ground state S&#8320;: two paired electrons in the HOMO.</text>
+    </svg>
+    <div class="hl-controls">
+      <label>Energy gap &Delta;E = <span id="gap-value">3.10</span> eV (absorbs at <span id="gap-nm">400</span> nm)
+        <input type="range" id="gap-slider" min="2" max="5" step="0.05" value="3.1" aria-label="HOMO-LUMO gap in electronvolts">
+      </label>
+      <label>Photon wavelength = <span id="photon-wl-value">400</span> nm (E = <span id="photon-e-value">3.10</span> eV)
+        <input type="range" id="photon-wl" min="200" max="800" step="1" value="400" aria-label="Photon wavelength in nanometres">
+      </label>
+      <div class="btn-row">
+        <button type="button" class="btn" id="fire-photon">Fire photon</button>
+        <button type="button" class="btn secondary" id="relax-btn">Relax (emit)</button>
+        <button type="button" class="btn secondary" id="spin-toggle" aria-pressed="false">Show triplet instead</button>
+      </div>
+      <p class="result" id="hl-result" role="status"></p>
+    </div>
+    <div class="popup-row">
+      <button type="button" class="chip" data-popup="orbitals">Molecular orbitals</button>
+      <button type="button" class="chip" data-popup="singlet-triplet">Singlet vs triplet</button>
+      <button type="button" class="chip" data-popup="selection-rules">Why only matching photons are absorbed</button>
+    </div>
+  </section>
+
+  <!-- 4. Quantum yield -->
+  <section class="panel" id="quantum-yield">
+    <h2>4. Photons in, molecules out: quantum yield</h2>
+    <p class="lede">Every absorbed photon has one fate: it can drive a reaction, be re-emitted as fluorescence, or be lost as heat. The quantum yield is the scorecard: <span class="eq">&Phi; = molecules reacted / photons absorbed</span>.</p>
+    <div class="preset-row" role="group" aria-label="Preset molecules">
+      <button type="button" class="chip preset active" data-preset="fluorescein">Fluorescein (bright dye)</button>
+      <button type="button" class="chip preset" data-preset="azobenzene">Azobenzene (photoswitch)</button>
+      <button type="button" class="chip preset" data-preset="ferrioxalate">Ferrioxalate (actinometer)</button>
+    </div>
+    <div class="qy-controls">
+      <label>Absorptance (fraction of fired photons absorbed) = <span id="qy-abs-value">0.80</span>
+        <input type="range" id="qy-abs" min="0" max="1" step="0.05" value="0.8" aria-label="Fraction of photons absorbed">
+      </label>
+      <label>Fluorescence probability = <span id="qy-fl-value">0.93</span>
+        <input type="range" id="qy-fl" min="0" max="1" step="0.01" value="0.93" aria-label="Fluorescence probability">
+      </label>
+      <label>Reaction probability = <span id="qy-rxn-value">0.00</span>
+        <input type="range" id="qy-rxn" min="0" max="1" step="0.01" value="0" aria-label="Reaction probability">
+      </label>
+      <label>Heat (non-radiative) probability = <span id="qy-heat-value">0.07</span>
+        <input type="range" id="qy-heat" min="0" max="1" step="0.01" value="0.07" aria-label="Non-radiative probability">
+      </label>
+      <p class="hint" id="qy-norm">Fate probabilities sum to 1.00. Changing one rescales the others.</p>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="qy-fire10">Fire 10 photons</button>
+      <button type="button" class="btn" id="qy-fire100">Fire 100 photons</button>
+      <button type="button" class="btn secondary" id="qy-reset">Reset counters</button>
+    </div>
+    <div class="readouts">
+      <div class="readout"><span class="ro-label">Photons fired</span><span class="ro-value" id="qy-fired">0</span></div>
+      <div class="readout"><span class="ro-label">Photons absorbed</span><span class="ro-value" id="qy-absorbed">0</span></div>
+      <div class="readout"><span class="ro-label">Molecules reacted</span><span class="ro-value" id="qy-reacted">0</span></div>
+      <div class="readout"><span class="ro-label">Fluorescence events</span><span class="ro-value" id="qy-fluo">0</span></div>
+      <div class="readout"><span class="ro-label">Heat events</span><span class="ro-value" id="qy-heat-n">0</span></div>
+      <div class="readout"><span class="ro-label">Measured &Phi; = reacted / absorbed</span><span class="ro-value" id="qy-phi">&mdash;</span></div>
+    </div>
+    <div class="bars" aria-label="Fate of absorbed photons">
+      <div class="bar-row"><span>Reaction</span><div class="bar"><div id="bar-rxn" style="width:0%"></div></div><span id="bar-rxn-n">0%</span></div>
+      <div class="bar-row"><span>Fluorescence</span><div class="bar"><div id="bar-fl" style="width:0%"></div></div><span id="bar-fl-n">0%</span></div>
+      <div class="bar-row"><span>Heat</span><div class="bar"><div id="bar-heat" style="width:0%"></div></div><span id="bar-heat-n">0%</span></div>
+    </div>
+    <div class="popup-row">
+      <button type="button" class="chip" data-popup="qy-def">What quantum yield means</button>
+      <button type="button" class="chip" data-popup="qy-chain">How &Phi; can exceed 1</button>
+      <button type="button" class="chip" data-popup="actinometer">Actinometers: counting photons with chemistry</button>
+    </div>
+  </section>
+
+  <!-- 5. Photolysis -->
+  <section class="panel" id="photolysis">
+    <h2>5. Photolysis: breaking bonds with light</h2>
+    <p class="lede">A photon can only break a bond if it carries at least the bond's dissociation energy. Any excess becomes kinetic energy of the fragments. Pick a molecule, pick a wavelength, and fire.</p>
+    <div class="preset-row" role="group" aria-label="Molecule">
+      <button type="button" class="chip preset active" data-mol="o2">O&#8322; &rarr; O + O</button>
+      <button type="button" class="chip preset" data-mol="o3">O&#8323; &rarr; O&#8322; + O(¹D)</button>
+      <button type="button" class="chip preset" data-mol="cfc">CCl&#8323;F &rarr; CCl&#8322;F + Cl</button>
+    </div>
+    <svg id="pl-svg" viewBox="0 0 640 220" role="img" aria-label="Molecule with a bond, ready for photolysis">
+      <g id="pl-mol">
+        <line id="bond-line" x1="270" y1="110" x2="370" y2="110" stroke="#64748b" stroke-width="4"/>
+        <circle id="frag-a" cx="260" cy="110" r="30" fill="#38bdf8"/>
+        <circle id="frag-b" cx="380" cy="110" r="30" fill="#38bdf8"/>
+        <text id="frag-a-t" x="260" y="115" font-size="15" text-anchor="middle" fill="#fff">O</text>
+        <text id="frag-b-t" x="380" y="115" font-size="15" text-anchor="middle" fill="#fff">O</text>
+      </g>
+      <g id="pl-photon" opacity="0">
+        <path d="M60,110 q10,-10 20,0 t20,0 t20,0" fill="none" stroke="#f59e0b" stroke-width="3"/>
+        <text x="30" y="90" font-size="12" fill="#b45309">h&nu;</text>
+      </g>
+      <text id="pl-state" x="320" y="200" font-size="13" text-anchor="middle" fill="currentColor">O&#8322; intact. Bond dissociation energy 494 kJ/mol (5.12 eV). Threshold 242 nm.</text>
+    </svg>
+    <div class="pl-controls">
+      <label>Photon wavelength = <span id="pl-wl-value">220</span> nm (E = <span id="pl-e-value">5.64</span> eV, <span id="pl-e-kj">544</span> kJ/mol)
+        <input type="range" id="pl-wl" min="150" max="400" step="1" value="220" aria-label="Photon wavelength in nanometres">
+      </label>
+      <p class="hint" id="pl-threshold-note">Threshold wavelength: 242 nm. Photons shorter than this carry enough energy to break the bond.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="pl-fire">Fire photon</button>
+        <button type="button" class="btn secondary" id="pl-reset">Reform molecule</button>
+      </div>
+      <p class="result" id="pl-result" role="status"></p>
+    </div>
+    <div class="readouts">
+      <div class="readout"><span class="ro-label">Photons fired</span><span class="ro-value" id="pl-fired">0</span></div>
+      <div class="readout"><span class="ro-label">Dissociations</span><span class="ro-value" id="pl-diss">0</span></div>
+      <div class="readout"><span class="ro-label">Excess energy &rarr; fragment motion</span><span class="ro-value" id="pl-ke">&mdash;</span></div>
+    </div>
+    <div class="popup-row">
+      <button type="button" class="chip" data-popup="photodissociation">Photodissociation</button>
+      <button type="button" class="chip" data-popup="threshold">The threshold wavelength</button>
+      <button type="button" class="chip" data-popup="chapman">Ozone in the atmosphere: the Chapman cycle</button>
+      <button type="button" class="chip" data-popup="cfc">CFCs and the ozone hole</button>
+    </div>
+  </section>
+
+  <!-- Sources -->
+  <section class="panel" id="sources">
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li>Turro, N. J., Ramamurthy, V., &amp; Scaiano, J. C. (2010). <em>Modern Molecular Photochemistry of Organic Molecules</em>. University Science Books.</li>
+      <li>Wayne, R. P. (2000). <em>Principles and Applications of Photochemistry</em>. Oxford University Press.</li>
+      <li>Atkins, P., &amp; de Paula, J. (2018). <em>Physical Chemistry</em> (11th ed.). Oxford University Press.</li>
+      <li>Kasha, M. (1950). Characterization of electronic transitions in complex molecules. <em>Discussions of the Faraday Society</em>, <em>9</em>, 14&ndash;19.</li>
+      <li>Hatchard, C. G., &amp; Parker, C. A. (1956). A new sensitive chemical actinometer. II. Potassium ferrioxalate as a standard chemical actinometer. <em>Proceedings of the Royal Society A</em>, <em>235</em>, 518&ndash;536.</li>
+      <li>Bandara, H. M. D., &amp; Burdette, S. C. (2012). Photoisomerization in different classes of azobenzene. <em>Chemical Society Reviews</em>, <em>41</em>, 1809&ndash;1825.</li>
+      <li>Magde, D., Rojas, G. E., &amp; Seybold, P. G. (1999). Solvent dependence of the fluorescence lifetimes of xanthene dyes. <em>Photochemistry and Photobiology</em>, <em>70</em>, 737&ndash;744. (Fluorescein quantum yield &asymp; 0.93.)</li>
+      <li>Molina, M. J., &amp; Rowland, F. S. (1974). Stratospheric sink for chlorofluoromethanes: chlorine atom-catalysed destruction of ozone. <em>Nature</em>, <em>249</em>, 810&ndash;812.</li>
+      <li>Chapman, S. (1930). A theory of upper-atmospheric ozone. <em>Memoirs of the Royal Meteorological Society</em>, <em>3</em>(26), 103&ndash;125.</li>
+    </ul>
+    <p class="fine">Constants used in the calculations: hc = 1240 eV&middot;nm; 1 eV = 96.485 kJ/mol; c = 2.998 &times; 10<sup>8</sup> m/s. Bond energies: O&#8322; 494 kJ/mol (5.12 eV, threshold 242 nm); O&#8323; &rarr; O&#8322; + O(¹D) 386 kJ/mol (4.00 eV, threshold 310 nm); C&ndash;Cl in CCl&#8323;F &asymp; 330 kJ/mol (3.42 eV, threshold 363 nm), after Wayne (2000) and standard thermochemical tables.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>Built as an interactive teaching simulator. All calculations run locally in your browser.</p>
+</footer>
+
+<!-- Popup modal -->
+<div id="popup-backdrop" class="popup-backdrop" hidden>
+  <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+    <button type="button" id="popup-close" aria-label="Close">&times;</button>
+    <h3 id="popup-title"></h3>
+    <div id="popup-body"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
