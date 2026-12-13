@@ -2,6 +2,8 @@
 
 An interactive, illustrative visual simulator for photochemistry. Static site, no build step, no external dependencies: open `index.html` or serve the folder.
 
+**Live site:** [neilbeckwith.github.io/photochemistry](https://neilbeckwith.github.io/photochemistry/)
+
 ## Files
 
 - `index.html` — page structure: five panels, Sources section, popup modal
