@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Photochemistry Quiz</title>
+    <style>
+      button { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef0fa;
+        --surface: #ffffff;
+        --surface-2: #dde3f5;
+        --ink: #1a1633;
+        --muted: #55507a;
+        --line: #c3c8e8;
+        --accent: #6d28d9;
+        --accent-dark: #5b21b6;
+        --accent-soft: #ede9fe;
+        --good: #177245;
+        --good-bg: #dff2e6;
+        --bad: #b3372c;
+        --bad-bg: #fbe7e3;
+        --gold: #6d28d9;
+        --gold-bg: #ede9fe;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1020;
+          --surface: #141b31;
+          --surface-2: #1a2340;
+          --ink: #e8ecf6;
+          --muted: #9fb0d0;
+          --line: #2a3760;
+          --accent: #c4b5fd;
+          --accent-dark: #ddd6fe;
+          --accent-soft: #2e1065;
+          --good: #6fd598;
+          --good-bg: #173a2a;
+          --bad: #ff9d8f;
+          --bad-bg: #47241f;
+          --gold: #c4b5fd;
+          --gold-bg: #2e1065;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 28px 18px 48px;
+      }
+
+      /* ---------- Header ---------- */
+      .masthead { margin-bottom: 22px; }
+      .backlink { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--accent-dark); font-weight: 650; text-decoration: none; }
+      .backlink:hover { text-decoration: underline; }
+      .backlink:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+      .masthead .over {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 6px;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 600;
+        font-size: clamp(1.9rem, 6vw, 2.6rem);
+        line-height: 1.12;
+        margin: 0 0 8px;
+      }
+      .masthead p.lede { margin: 0; color: var(--muted); font-size: 1.02rem; max-width: 34em; }
+
+      /* ---------- Status bar ---------- */
+      .status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .status .count { color: var(--muted); font-weight: 500; }
+      .status .score b { color: var(--accent-dark); font-size: 1.05rem; }
+      .track {
+        height: 8px;
+        border-radius: 99px;
+        background: var(--surface-2);
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .track .fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 99px;
+        transition: width 0.35s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .track .fill { transition: none; }
+      }
+
+      /* ---------- Card ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 26px 22px;
+      }
+      .qnum {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 8px;
+      }
+      h2.question {
+        font-size: clamp(1.2rem, 4.5vw, 1.45rem);
+        line-height: 1.35;
+        font-weight: 650;
+        margin: 0 0 20px;
+      }
+
+      /* ---------- Options ---------- */
+      .options { display: grid; gap: 10px; }
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        font-size: 1rem;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 14px;
+        cursor: pointer;
+        min-height: 52px;
+      }
+      .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+      .opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .opt .letter {
+        flex: 0 0 auto;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        background: var(--surface-2);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .opt .mark { margin-left: auto; flex: 0 0 auto; font-weight: 700; font-size: 1.05rem; }
+      .opt:disabled { cursor: default; opacity: 1; }
+      .opt.is-correct { border-color: var(--good); background: var(--good-bg); }
+      .opt.is-correct .letter { background: var(--good); color: #fff; }
+      .opt.is-correct .mark { color: var(--good); }
+      .opt.is-wrong { border-color: var(--bad); background: var(--bad-bg); }
+      .opt.is-wrong .letter { background: var(--bad); color: #fff; }
+      .opt.is-wrong .mark { color: var(--bad); }
+      .opt.is-dim { opacity: 0.55; }
+
+      /* ---------- Feedback ---------- */
+      .feedback {
+        margin-top: 18px;
+        border-radius: 12px;
+        padding: 16px 16px 14px;
+        display: none;
+      }
+      .feedback.show { display: block; }
+      .feedback.good { background: var(--good-bg); }
+      .feedback.bad { background: var(--bad-bg); }
+      .feedback .verdict { font-weight: 700; margin: 0 0 4px; font-size: 1.02rem; }
+      .feedback.good .verdict { color: var(--good); }
+      .feedback.bad .verdict { color: var(--bad); }
+      .feedback p { margin: 0 0 6px; }
+      .feedback .source { margin: 0; font-size: 0.88rem; color: var(--muted); }
+      .feedback .source b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- Buttons ---------- */
+      .actions { margin-top: 20px; display: flex; justify-content: flex-end; }
+      .btn {
+        font: inherit;
+        font-weight: 650;
+        font-size: 1rem;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 26px;
+        min-height: 48px;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #1e1033; } }
+      .btn:hover { background: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) { .btn:hover { background: var(--accent); filter: brightness(1.12); } }
+      .btn:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 2px; }
+      .btn[hidden] { display: none; }
+
+      /* ---------- Intro & results ---------- */
+      .intro-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 22px;
+      }
+      .intro-meta span {
+        background: var(--surface-2);
+        border-radius: 99px;
+        padding: 6px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .intro .actions, .results .actions { justify-content: flex-start; }
+      .results { text-align: left; }
+      .results .big-score {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3rem, 12vw, 4.2rem);
+        line-height: 1;
+        margin: 4px 0 6px;
+      }
+      .results .big-score small { font-size: 0.42em; color: var(--muted); }
+      .results .verdict-line { font-size: 1.15rem; font-weight: 650; margin: 0 0 8px; }
+      .results p.note { color: var(--muted); margin: 0; max-width: 32em; }
+      .breakdown { margin: 20px 0 4px; display: grid; gap: 8px; }
+      .breakdown .row {
+        display: flex; gap: 10px; align-items: baseline;
+        background: var(--surface-2);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.94rem;
+      }
+      .breakdown .row .tag { font-weight: 700; flex: 0 0 auto; }
+      .breakdown .row .tag.ok { color: var(--good); }
+      .breakdown .row .tag.no { color: var(--bad); }
+      .breakdown .row .ans { color: var(--muted); }
+      [hidden] { display: none !important; }
+
+      footer {
+        max-width: 680px;
+        margin: 26px auto 0;
+        padding: 0 18px 40px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="masthead">
+        <a class="backlink" href="https://neilbeckwith.github.io/photochemistry/">Photochemistry simulator</a>
+        <p class="over">Photochemistry</p>
+        <h1>Photochemistry Quiz</h1>
+        <p class="lede">Ten questions on light-driven chemistry, from photon energy and the Beer-Lambert law to the Jablonski diagram, quantum yield and photolysis. Every number comes from the simulator. Unless a question says otherwise, the numbers describe its default settings, labelled as defaults in the question.</p>
+      </header>
+
+      <!-- Status bar (quiz + results) -->
+      <div id="statusBar" hidden>
+        <div class="status">
+          <span class="count" id="qCount">Question 1 of 10</span>
+          <span class="score">Score&nbsp;<b id="scoreVal">0</b></span>
+        </div>
+        <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressTrack">
+          <div class="fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <section class="card intro" id="introCard">
+        <h2 class="question" style="margin-bottom:6px;">How it works</h2>
+        <p style="margin:0; color:var(--muted);">One question at a time. Pick an answer and you get the result right away, with a short explanation and the source behind it. The answer order changes every time you play.</p>
+        <div class="intro-meta">
+          <span>10 questions</span>
+          <span>4 choices each</span>
+          <span>Instant feedback</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="startBtn" type="button">Start the quiz</button>
+        </div>
+      </section>
+
+      <!-- Quiz -->
+      <section class="card" id="quizCard" hidden aria-live="off">
+        <p class="qnum" id="qTopic"></p>
+        <h2 class="question" id="qText"></h2>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite">
+          <p class="verdict" id="verdict"></p>
+          <p id="explain"></p>
+          <p class="source" id="sourceLine"></p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="nextBtn" type="button" hidden>Next question</button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="card results" id="resultsCard" hidden>
+        <p class="qnum">Your result</p>
+        <p class="big-score"><span id="finalScore">0</span><small> / 10</small></p>
+        <p class="verdict-line" id="finalVerdict"></p>
+        <p class="note" id="finalNote"></p>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="actions" style="margin-top:22px;">
+          <button class="btn" id="againBtn" type="button">Play again</button>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      <p>Companion to <a href="https://neilbeckwith.github.io/photochemistry/">Photochemistry</a>, the interactive simulator this quiz is drawn from. Numbers tied to slider settings describe the simulator's defaults, labelled in each question, and they change when the sliders move.</p>
+      <p>Sources: Atkins and de Paula (2018); Bandara and Burdette (2012); Chapman (1930); Hatchard and Parker (1956); Kasha (1950); Magde, Rojas, and Seybold (1999); Molina and Rowland (1974); Turro, Ramamurthy, and Scaiano (2010); Wayne (2000).</p>
+    </footer>
+
+    <script>
+      var QUESTIONS = [
+        {
+                "topic": "Photon energy",
+                "q": "At the app's default wavelength of 400 nm, what energy does one photon carry, and can it break a C-C bond (347 kJ/mol)?",
+                "options": [
+                        "3.10 eV (299 kJ/mol), so no",
+                        "4.88 eV (471 kJ/mol), so yes",
+                        "1.8 eV (174 kJ/mol), so no",
+                        "5.12 eV (494 kJ/mol), so yes"
+                ],
+                "correct": 0,
+                "explain": "The default 400 nm violet photon carries 3.10 eV, which is 299 kJ for a mole of photons, at a frequency of 7.50 x 10^14 Hz. That falls short of the 347 kJ/mol C-C bond shown in the panel. The 4.88 eV value belongs to a 254 nm photon, about 1.8 eV is the red photon energy used in photosynthesis, and 5.12 eV (494 kJ/mol) is the O2 bond energy in the photolysis panel.",
+                "source": "Default settings in the Photochemistry simulator; Atkins and de Paula (2018); Turro et al. (2010)"
+        },
+        {
+                "topic": "Beer-Lambert law",
+                "q": "With the app's default Beer-Lambert settings (strong absorber, epsilon = 50,000; c = 20 micromolar; l = 1.0 cm), what are absorbance, transmittance, and light absorbed?",
+                "options": [
+                        "A = 1.00, T = 10.0%, absorbed = 90.0%",
+                        "A = 2.00, T = 1.0%, absorbed = 99.0%",
+                        "A = 0.10, T = 90.0%, absorbed = 10.0%",
+                        "A = 1.00, T = 90.0%, absorbed = 10.0%"
+                ],
+                "correct": 0,
+                "explain": "A = epsilon x c x l = 50,000 x 20 x 10^-6 x 1.0 = 1.00. Transmittance is T = 10^-A = 10^-1 = 0.10, so 10.0% gets through and 90.0% is absorbed. Each extra unit of absorbance cuts the transmitted light tenfold: A = 2 would let only 1% through.",
+                "source": "Default settings in the Photochemistry simulator; Atkins and de Paula (2018)"
+        },
+        {
+                "topic": "Jablonski timescales",
+                "q": "Which set of timescales matches the Jablonski panel?",
+                "options": [
+                        "Absorption about 10^-15 s, fluorescence about 10^-9 s, phosphorescence 10^-3 s to seconds",
+                        "Absorption about 10^-9 s, fluorescence about 10^-15 s, phosphorescence about 10^-12 s",
+                        "Absorption about 10^-3 s, fluorescence about 10^-9 s, phosphorescence about 10^-15 s",
+                        "Absorption, fluorescence, and phosphorescence all about 10^-9 s"
+                ],
+                "correct": 0,
+                "explain": "Absorption takes about 10^-15 s, so fast the nuclei do not move (the Franck-Condon principle). Vibrational relaxation and internal conversion follow at about 10^-12 to 10^-10 s, fluorescence at about 10^-9 s, intersystem crossing at about 10^-8 to 10^-6 s, and phosphorescence at 10^-3 s to seconds because it needs a spin flip. The fastest process wins each race.",
+                "source": "Jablonski panel in the Photochemistry simulator; Turro et al. (2010)"
+        },
+        {
+                "topic": "Kasha's rule",
+                "q": "What does Kasha's rule say, and what is the app's named exception?",
+                "options": [
+                        "Emission comes from the lowest excited state of a given multiplicity (S1 or T1); azulene fluoresces from S2",
+                        "Emission always comes from S2; fluorescein is the exception",
+                        "Emission comes only from T1; retinal is the exception",
+                        "Absorption and emission always use the same wavelength; melanin is the exception"
+                ],
+                "correct": 0,
+                "explain": "Kasha's rule (Kasha, 1950) says fluorescence comes from S1 and phosphorescence from T1, whatever state absorption first reached, because relaxation down takes about 10^-12 s, far faster than emission at about 10^-9 s. Azulene is the famous exception: its S2 to S1 gap is unusually large, internal conversion is slow, and it fluoresces from S2.",
+                "source": "Kasha (1950), as presented in the Photochemistry simulator"
+        },
+        {
+                "topic": "HOMO-LUMO excitation",
+                "q": "At the app's default HOMO-LUMO gap of 3.10 eV, which photon is absorbed, and what happens to a lower-energy photon?",
+                "options": [
+                        "A 400 nm photon (3.10 eV) is absorbed; a lower-energy photon passes through, however bright the light",
+                        "A 700 nm photon is absorbed; brightness makes up any shortfall in energy",
+                        "Any visible photon is absorbed, because the gap only sets the colour",
+                        "A 400 nm photon is reflected; only ultraviolet photons can ever be absorbed"
+                ],
+                "correct": 0,
+                "explain": "The default gap is 3.10 eV, which absorbs at 400 nm, so the default 400 nm photon at 3.10 eV promotes an electron from the HOMO to the LUMO. A photon below the gap cannot be absorbed at all: brightness changes how many photons arrive, not what each one carries. The gap also sets colour, as with beta-carotene, whose gap of about 2.6 eV absorbs blue-green light so it looks orange.",
+                "source": "Default settings in the Photochemistry simulator; Atkins and de Paula (2018); Turro et al. (2010)"
+        },
+        {
+                "topic": "Singlet and triplet states",
+                "q": "How does the triplet state T1 compare with the corresponding singlet S1?",
+                "options": [
+                        "T1 sits lower in energy, its two spins are parallel, and return to S0 is slow phosphorescence",
+                        "T1 sits higher in energy, its spins are paired, and it fluoresces at about 10^-9 s",
+                        "T1 and S1 have the same energy and the same spin arrangement",
+                        "T1 is the ground state of most molecules, with paired spins"
+                ],
+                "correct": 0,
+                "explain": "In S1 the promoted electron keeps the opposite spin, so total spin is zero. In T1 the spin has flipped and the two spins are parallel, total spin one. The triplet sits lower than the singlet (Hund's rule) because parallel spins keep the electrons further apart. Getting back to S0 needs another spin flip, so phosphorescence is slow, and direct singlet-to-triplet absorption is about a million times weaker than singlet-to-singlet. Oxygen is the app's exception to remember: it is a triplet in its ground state.",
+                "source": "HOMO-LUMO and Jablonski panels in the Photochemistry simulator; Turro et al. (2010)"
+        },
+        {
+                "topic": "Quantum yield presets",
+                "q": "In the app's quantum yield presets, which fate dominates for fluorescein, and what is azobenzene's reaction probability?",
+                "options": [
+                        "Fluorescein fluoresces with probability 0.93 (heat 0.07, reaction 0.00); azobenzene reacts with probability 0.30",
+                        "Fluorescein reacts with probability 0.93; azobenzene fluoresces with probability 0.30",
+                        "Fluorescein loses 0.93 as heat; azobenzene reacts with probability 0.93",
+                        "Both react with probability 1.00, like ferrioxalate"
+                ],
+                "correct": 0,
+                "explain": "The fluorescein preset sends 0.93 of absorbed photons to fluorescence and 0.07 to heat, with no reaction, matching its measured fluorescence quantum yield of about 0.93. It absorbs near 490 nm and fluoresces green near 520 nm, the Stokes shift. The azobenzene photoswitch preset reacts with probability 0.30, fluoresces at 0.05, and loses 0.65 as heat. Quantum yield counts only absorbed photons: Phi = molecules reacted / photons absorbed.",
+                "source": "Magde et al. (1999); Bandara and Burdette (2012), as compiled in the Photochemistry simulator"
+        },
+        {
+                "topic": "Quantum yield above 1",
+                "q": "How can a quantum yield exceed 1, and what are the app's two examples?",
+                "options": [
+                        "A chain reaction repeats without new photons; ferrioxalate has Phi = 1.21 at 366 nm and the hydrogen-chlorine chain can reach Phi up to 10^6",
+                        "It cannot; Phi = 1.21 is a misprint and the hydrogen-chlorine yield is 0.30",
+                        "Absorbed photons are counted twice; fluorescein reaches Phi = 0.93 this way",
+                        "Brighter light raises Phi; ferrioxalate reaches 10^6 at 366 nm"
+                ],
+                "correct": 0,
+                "explain": "For a simple one-photon, one-molecule step, Phi cannot exceed 1. Ferrioxalate reaches Phi = 1.21 at 366 nm, which is why it is the standard actinometer for counting photons (Hatchard and Parker, 1956). In a chain reaction one photon starts a cycle that repeats many times: the hydrogen-chlorine chain can run up to about a million times, giving Phi up to 10^6, which is why that mixture can explode in sunlight.",
+                "source": "Hatchard and Parker (1956); Turro et al. (2010), as presented in the Photochemistry simulator"
+        },
+        {
+                "topic": "Photolysis thresholds",
+                "q": "Which threshold wavelengths does the photolysis panel use for O2, O3 to O2 + O(1D), and CFC-11 (CCl3F)?",
+                "options": [
+                        "O2: 242 nm (494 kJ/mol); O3: 310 nm (386 kJ/mol); CCl3F: 363 nm (about 330 kJ/mol)",
+                        "O2: 363 nm; O3: 242 nm; CCl3F: 310 nm",
+                        "O2: 310 nm; O3: 363 nm; CCl3F: 242 nm",
+                        "All three break at 400 nm, the default wavelength"
+                ],
+                "correct": 0,
+                "explain": "A photon breaks a bond only if it carries at least the bond dissociation energy, so each molecule has a threshold wavelength and only shorter photons work. O2 needs 494 kJ/mol (5.12 eV), threshold 242 nm. O3 to O2 + O(1D) needs 386 kJ/mol (4.00 eV), threshold 310 nm. The C-Cl bond in CCl3F needs about 330 kJ/mol (3.42 eV), threshold 363 nm. Any excess energy becomes kinetic energy of the fragments, and adding more low-energy photons does not help, because one photon must do the whole job.",
+                "source": "Photolysis panel in the Photochemistry simulator; Wayne (2000)"
+        },
+        {
+                "topic": "CFCs and ozone",
+                "q": "Why can one chlorine atom from a CFC destroy so much ozone, and who predicted the danger?",
+                "options": [
+                        "Chlorine acts catalytically and is regenerated, destroying thousands of ozone molecules; Molina and Rowland predicted it in 1974",
+                        "Chlorine is used up after one ozone molecule; Chapman predicted it in 1930",
+                        "Chlorine blocks sunlight before it reaches ozone; the Montreal Protocol predicted it in 1987",
+                        "Chlorine converts ozone to CFCs; Hatchard and Parker predicted it in 1956"
+                ],
+                "correct": 0,
+                "explain": "CFCs are inert in the lower atmosphere and drift to the stratosphere, where ultraviolet light breaks the C-Cl bond and frees a chlorine atom. The cycle Cl + O3 to ClO + O2, then ClO + O to Cl + O2, regenerates the chlorine, so one atom can destroy thousands of ozone molecules before it is removed. Molina and Rowland predicted this in 1974, the Antarctic ozone hole confirmed it in the 1980s, and the Montreal Protocol (1987) phased out CFCs. Chapman's 1930 cycle is the natural ozone balance the chlorine disrupts.",
+                "source": "Molina and Rowland (1974); Chapman (1930), as presented in the Photochemistry simulator"
+        }
+];
+
+      var LETTERS = ["A", "B", "C", "D"];
+
+      var els = {
+        statusBar: document.getElementById("statusBar"),
+        qCount: document.getElementById("qCount"),
+        scoreVal: document.getElementById("scoreVal"),
+        progressTrack: document.getElementById("progressTrack"),
+        progressFill: document.getElementById("progressFill"),
+        introCard: document.getElementById("introCard"),
+        quizCard: document.getElementById("quizCard"),
+        resultsCard: document.getElementById("resultsCard"),
+        qTopic: document.getElementById("qTopic"),
+        qText: document.getElementById("qText"),
+        options: document.getElementById("options"),
+        feedback: document.getElementById("feedback"),
+        verdict: document.getElementById("verdict"),
+        explain: document.getElementById("explain"),
+        sourceLine: document.getElementById("sourceLine"),
+        nextBtn: document.getElementById("nextBtn"),
+        startBtn: document.getElementById("startBtn"),
+        againBtn: document.getElementById("againBtn"),
+        finalScore: document.getElementById("finalScore"),
+        finalVerdict: document.getElementById("finalVerdict"),
+        finalNote: document.getElementById("finalNote"),
+        breakdown: document.getElementById("breakdown")
+      };
+
+      var state = { deck: [], idx: 0, score: 0, answered: false, history: [] };
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function buildDeck() {
+        // Fresh deck each play: question order shuffled, and each
+        // question's four options shuffled independently.
+        return shuffle(QUESTIONS).map(function (item) {
+          var opts = item.options.map(function (text, i) {
+            return { text: text, isCorrect: i === item.correct };
+          });
+          return {
+            topic: item.topic,
+            q: item.q,
+            options: shuffle(opts),
+            correctText: item.options[item.correct],
+            explain: item.explain,
+            source: item.source
+          };
+        });
+      }
+
+      function updateStatus() {
+        els.qCount.textContent = "Question " + (state.idx + 1) + " of " + state.deck.length;
+        els.scoreVal.textContent = state.score;
+        var done = state.idx + (state.answered ? 1 : 0);
+        var pct = Math.round((done / state.deck.length) * 100);
+        els.progressFill.style.width = pct + "%";
+        els.progressTrack.setAttribute("aria-valuenow", done);
+      }
+
+      function startQuiz() {
+        state.deck = buildDeck();
+        state.idx = 0;
+        state.score = 0;
+        state.history = [];
+        els.introCard.hidden = true;
+        els.resultsCard.hidden = true;
+        els.quizCard.hidden = false;
+        els.statusBar.hidden = false;
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        var item = state.deck[state.idx];
+        state.answered = false;
+        els.qTopic.textContent = item.topic;
+        els.qText.textContent = item.q;
+        els.feedback.className = "feedback";
+        els.nextBtn.hidden = true;
+        els.nextBtn.textContent = state.idx === state.deck.length - 1 ? "See your results" : "Next question";
+        els.options.innerHTML = "";
+
+        item.options.forEach(function (opt, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          var letter = document.createElement("span");
+          letter.className = "letter";
+          letter.textContent = LETTERS[i];
+          var label = document.createElement("span");
+          label.textContent = opt.text;
+          var mark = document.createElement("span");
+          mark.className = "mark";
+          mark.setAttribute("aria-hidden", "true");
+          btn.appendChild(letter);
+          btn.appendChild(label);
+          btn.appendChild(mark);
+          btn.addEventListener("click", function () { answer(btn, opt); });
+          els.options.appendChild(btn);
+        });
+
+        updateStatus();
+        els.quizCard.scrollIntoView({ block: "start" });
+      }
+
+      function answer(btn, opt) {
+        if (state.answered) return;
+        state.answered = true;
+        var item = state.deck[state.idx];
+
+        var buttons = els.options.querySelectorAll(".opt");
+        buttons.forEach(function (b, i) {
+          b.disabled = true;
+          var o = item.options[i];
+          var mark = b.querySelector(".mark");
+          if (o.isCorrect) {
+            b.classList.add("is-correct");
+            mark.textContent = "✓";
+          } else if (b === btn) {
+            b.classList.add("is-wrong");
+            mark.textContent = "✕";
+          } else {
+            b.classList.add("is-dim");
+          }
+        });
+
+        if (opt.isCorrect) state.score++;
+        state.history.push({ topic: item.topic, ok: opt.isCorrect, correctText: item.correctText });
+
+        els.feedback.className = "feedback show " + (opt.isCorrect ? "good" : "bad");
+        els.verdict.textContent = opt.isCorrect ? "Correct." : "Not quite. The correct answer is highlighted above.";
+        els.explain.textContent = item.explain;
+        els.sourceLine.innerHTML = "";
+        var bEl = document.createElement("b");
+        bEl.textContent = "Source: ";
+        els.sourceLine.appendChild(bEl);
+        els.sourceLine.appendChild(document.createTextNode(item.source));
+
+        els.nextBtn.hidden = false;
+        updateStatus();
+        els.nextBtn.focus();
+      }
+
+      function next() {
+        if (state.idx < state.deck.length - 1) {
+          state.idx++;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        els.quizCard.hidden = true;
+        els.resultsCard.hidden = false;
+        els.qCount.textContent = "Finished";
+        els.scoreVal.textContent = state.score;
+        els.progressFill.style.width = "100%";
+        els.progressTrack.setAttribute("aria-valuenow", state.deck.length);
+        els.finalScore.textContent = state.score;
+
+        var s = state.score;
+        var verdict, note;
+        if (s === 10) {
+          verdict = "A perfect run.";
+          note = "From photon energy to photolysis, every answer in place. Play again and the questions and answers will come in a new order.";
+        } else if (s >= 8) {
+          verdict = "Strong work.";
+          note = "You know this simulator well. The breakdown below shows the correct answer for anything that tripped you up.";
+        } else if (s >= 5) {
+          verdict = "A solid start.";
+          note = "You have the shape of the subject. Check the breakdown below for the correct answers, then try again. The order changes every play.";
+        } else {
+          verdict = "Plenty to pick up here.";
+          note = "Photochemistry has a lot of moving parts. The breakdown below gives the correct answer for each question, with the sources in the quiz itself if you play again.";
+        }
+        els.finalVerdict.textContent = verdict;
+        els.finalNote.textContent = note;
+
+        els.breakdown.innerHTML = "";
+        state.history.forEach(function (h, i) {
+          var row = document.createElement("div");
+          row.className = "row";
+          var tag = document.createElement("span");
+          tag.className = "tag " + (h.ok ? "ok" : "no");
+          tag.textContent = h.ok ? "✓" : "✕";
+          var txt = document.createElement("span");
+          var strong = document.createElement("b");
+          strong.textContent = (i + 1) + ". " + h.topic + ": ";
+          txt.appendChild(strong);
+          var ans = document.createElement("span");
+          ans.className = "ans";
+          ans.textContent = h.correctText;
+          txt.appendChild(ans);
+          row.appendChild(tag);
+          row.appendChild(txt);
+          els.breakdown.appendChild(row);
+        });
+
+        els.resultsCard.scrollIntoView({ block: "start" });
+        els.againBtn.focus();
+      }
+
+      els.startBtn.addEventListener("click", startQuiz);
+      els.againBtn.addEventListener("click", startQuiz);
+      els.nextBtn.addEventListener("click", next);
+    </script>
+  </body>
+</html>

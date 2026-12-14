@@ -9,6 +9,7 @@ An interactive, illustrative visual simulator for photochemistry. Static site, n
 - `index.html` — page structure: five panels, Sources section, popup modal
 - `app.js` — all interactivity: popup system plus the five simulations
 - `styles.css` — responsive styling, phone to desktop
+- `quiz.html` — companion 10-question quiz drawn from the simulator numbers
 - `README.md` — this file
 
 ## Panels
