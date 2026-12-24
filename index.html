@@ -6,8 +6,19 @@
 <title>Photochemistry — An Interactive Simulator</title>
 <meta name="description" content="An interactive, illustrative visual simulator for photochemistry: photon energy, the Beer-Lambert law, the Jablonski diagram, HOMO-LUMO excitation, quantum yield and photolysis.">
 <link rel="stylesheet" href="styles.css">
+<style id="wcag-a11y">/* WCAG 2.2 AA shared fixes 2026-12-24: visible focus, skip link, 24px targets, reduced motion */
+:focus-visible{outline:3px solid #d97706!important;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:999;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;color:#fff}
+button{min-height:24px;min-width:24px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
+input[type=range]{min-height:24px}
+.backlink{display:inline-block;padding:.35rem 0}
+a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
-<body>
+<body><a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <h1>Photochemistry</h1>
   <p class="subtitle">Light in, chemistry out: an interactive simulator</p>
@@ -15,7 +26,7 @@
   <p><a href="quiz.html" style="display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;background:var(--accent,#2563eb);color:#fff;text-decoration:none;font-weight:600">Take the quiz</a></p>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <!-- 1. Principles -->
   <section class="panel" id="principles">
     <h2>1. Principles: photons and absorption</h2>
@@ -78,7 +89,7 @@
   <section class="panel" id="excitation">
     <h2>2. Excitation: the Jablonski diagram</h2>
     <p class="lede">Absorption lifts a molecule to an excited electronic state. What happens next is a race between competing pathways, each with its own timescale. Tap a transition arrow to see what it is.</p>
-    <svg id="jablonski" viewBox="0 0 640 380" role="img" aria-label="Jablonski diagram with singlet and triplet states">
+    <svg id="jablonski" viewBox="0 0 640 380" role="group" aria-label="Jablonski diagram with singlet and triplet states. Each arrow is a button that opens an explanation.">
       <defs>
         <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#2563eb"/></marker>
         <marker id="arr-violet" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#7c3aed"/></marker>
@@ -139,7 +150,7 @@
         <text x="478" y="255" font-size="11" fill="#16a34a">fluorescence</text>
       </g>
       <!-- intersystem crossing S1 -> T1 -->
-      <g class="jx" data-popup="jx-isc" tabindex="0" role="button" aria-label="Intersystem crossing">
+      <g class="jx" data-popup="jx-isc" tabindex="0" role="button" aria-label="ISC, intersystem crossing">
         <rect x="494" y="168" width="68" height="76" fill="#fff" fill-opacity="0"/>
         <path d="M500,174 q10,10 20,20 t20,20 t16,16" fill="none" stroke="#64748b" stroke-width="8" opacity="0"/>
         <path d="M500,174 q10,10 20,20 t20,20 t16,16" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-grey)"/>
@@ -238,7 +249,7 @@
       <div class="readout"><span class="ro-label">Heat events</span><span class="ro-value" id="qy-heat-n">0</span></div>
       <div class="readout"><span class="ro-label">Measured &Phi; = reacted / absorbed</span><span class="ro-value" id="qy-phi">&mdash;</span></div>
     </div>
-    <div class="bars" aria-label="Fate of absorbed photons">
+    <div class="bars" role="img" aria-label="Fate of absorbed photons">
       <div class="bar-row"><span>Reaction</span><div class="bar"><div id="bar-rxn" style="width:0%"></div></div><span id="bar-rxn-n">0%</span></div>
       <div class="bar-row"><span>Fluorescence</span><div class="bar"><div id="bar-fl" style="width:0%"></div></div><span id="bar-fl-n">0%</span></div>
       <div class="bar-row"><span>Heat</span><div class="bar"><div id="bar-heat" style="width:0%"></div></div><span id="bar-heat-n">0%</span></div>

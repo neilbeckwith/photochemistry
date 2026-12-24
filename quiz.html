@@ -264,9 +264,20 @@
         font-size: 0.88rem;
       }
     </style>
-  </head>
-  <body>
-    <div class="wrap">
+  <style id="wcag-a11y">/* WCAG 2.2 AA shared fixes 2026-12-24: visible focus, skip link, 24px targets, reduced motion */
+:focus-visible{outline:3px solid #d97706!important;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:999;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;color:#fff}
+button{min-height:24px;min-width:24px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
+input[type=range]{min-height:24px}
+.backlink{display:inline-block;padding:.35rem 0}
+a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+  <body><a class="skip-link" href="#main">Skip to main content</a>
+    <div class="wrap" id="main" role="main" tabindex="-1">
       <header class="masthead">
         <a class="backlink" href="https://neilbeckwith.github.io/photochemistry/">Photochemistry simulator</a>
         <p class="over">Photochemistry</p>
