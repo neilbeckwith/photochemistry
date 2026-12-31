@@ -2,7 +2,10 @@
 <html lang="en-CA">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>/* nb-theme: white by default; Night mode is opt-in and remembered. */
+(function(){try{var t=localStorage.getItem('nb-theme');document.documentElement.dataset.theme=(t==='night')?'night':'light';}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Photochemistry Quiz</title>
@@ -275,9 +278,28 @@ input[type=range]{min-height:24px}
 a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="nb-theme-style">
+/* nb-theme: white default on first visit; Night mode toggle (persisted as nb-theme). */
+html{color-scheme:light}
+html[data-theme="night"]{color-scheme:dark}
+.nb-theme-bar{display:flex;justify-content:flex-end;box-sizing:border-box;max-width:1180px;margin:0 auto;padding:10px 16px 0}
+html .nb-theme-bar .nb-theme-toggle{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #64748b;background:#ffffff;color:#111827;font:inherit;font-weight:600;cursor:pointer}
+html[data-theme="night"] .nb-theme-bar .nb-theme-toggle{background:#1e293b;color:#f8fafc;border-color:#94a3b8}
+html .nb-theme-bar .nb-theme-toggle:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+
+.nb-theme-bar{max-width:680px}
+html[data-theme="light"]{--bg:#ffffff;--surface:#ffffff;--surface-2:#dde3f5;--ink:#1a1633;--muted:#55507a;--line:#c3c8e8;--accent:#6d28d9;--accent-dark:#5b21b6;--accent-soft:#ede9fe;--good:#177245;--good-bg:#dff2e6;--bad:#b3372c;--bad-bg:#fbe7e3;--gold:#6d28d9;--gold-bg:#ede9fe}
+html[data-theme="night"]{--bg:#0b1020;--surface:#141b31;--surface-2:#1a2340;--ink:#e8ecf6;--muted:#9fb0d0;--line:#2a3760;--accent:#c4b5fd;--accent-dark:#ddd6fe;--accent-soft:#2e1065;--good:#6fd598;--good-bg:#173a2a;--bad:#ff9d8f;--bad-bg:#47241f;--gold:#c4b5fd;--gold-bg:#2e1065}
+html[data-theme="light"] .btn{color:#ffffff}
+html[data-theme="light"] .btn:hover{background:var(--accent-dark)}
+html[data-theme="night"] .btn{color:#1e1033}
+html[data-theme="night"] .btn:hover{background:var(--accent);filter:brightness(1.12)}
+</style>
 </head>
   <body><a class="skip-link" href="#main">Skip to main content</a>
-    <div class="wrap" id="main" role="main" tabindex="-1">
+    <div class="nb-theme-bar"><button type="button" class="nb-theme-toggle" aria-pressed="false">Night mode</button></div>
+<script>(function(){var b=document.querySelector('.nb-theme-toggle');if(!b)return;function s(){b.setAttribute('aria-pressed',document.documentElement.dataset.theme==='night'?'true':'false');}s();b.addEventListener('click',function(){var n=document.documentElement.dataset.theme!=='night';document.documentElement.dataset.theme=n?'night':'light';try{localStorage.setItem('nb-theme',n?'night':'light');}catch(e){}s();});})();</script>
+<div class="wrap" id="main" role="main" tabindex="-1">
       <header class="masthead">
         <a class="backlink" href="https://neilbeckwith.github.io/photochemistry/">Photochemistry simulator</a>
         <p class="over">Photochemistry</p>

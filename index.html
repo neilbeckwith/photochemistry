@@ -2,6 +2,9 @@
 <html lang="en-CA">
 <head>
 <meta charset="UTF-8">
+<script>/* nb-theme: white by default; Night mode is opt-in and remembered. */
+(function(){try{var t=localStorage.getItem('nb-theme');document.documentElement.dataset.theme=(t==='night')?'night':'light';}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Photochemistry — An Interactive Simulator</title>
 <meta name="description" content="An interactive, illustrative visual simulator for photochemistry: photon energy, the Beer-Lambert law, the Jablonski diagram, HOMO-LUMO excitation, quantum yield and photolysis.">
@@ -17,8 +20,65 @@ input[type=range]{min-height:24px}
 a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="nb-theme-style">
+/* nb-theme: white default on first visit; Night mode toggle (persisted as nb-theme). */
+html{color-scheme:light}
+html[data-theme="night"]{color-scheme:dark}
+.nb-theme-bar{display:flex;justify-content:flex-end;box-sizing:border-box;max-width:1180px;margin:0 auto;padding:10px 16px 0}
+html .nb-theme-bar .nb-theme-toggle{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #64748b;background:#ffffff;color:#111827;font:inherit;font-weight:600;cursor:pointer}
+html[data-theme="night"] .nb-theme-bar .nb-theme-toggle{background:#1e293b;color:#f8fafc;border-color:#94a3b8}
+html .nb-theme-bar .nb-theme-toggle:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+
+/* This page links styles.css, which is absent from the repo; the rules below
+   give it a readable white/Night base in the quiz violet palette. */
+.nb-theme-bar{max-width:960px}
+html[data-theme="light"]{--accent:#6d28d9}
+html[data-theme="night"]{--accent:#c4b5fd}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+html[data-theme="light"] body{background:#ffffff;color:#1a1633}
+html[data-theme="night"] body{background:#0b1020;color:#e8ecf6}
+.site-header,main,.site-footer{max-width:960px;margin:0 auto;padding:16px;box-sizing:border-box}
+.panel{border:1px solid #c3c8e8;border-top:4px solid #7c3aed;border-radius:14px;padding:18px;margin:0 0 18px}
+html[data-theme="light"] .panel{background:#ffffff}
+html[data-theme="night"] .panel{background:#141b31;border-color:#2a3760;border-top-color:#c4b5fd}
+.subtitle{font-weight:600}
+html[data-theme="light"] .subtitle,html[data-theme="light"] a{color:#5b21b6}
+html[data-theme="night"] .subtitle,html[data-theme="night"] a{color:#c4b5fd}
+html[data-theme="light"] .lede,html[data-theme="light"] .hint,html[data-theme="light"] .fine{color:#3f3a63}
+html[data-theme="night"] .lede,html[data-theme="night"] .hint,html[data-theme="night"] .fine{color:#b8c2e0}
+.chip,.btn{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #7c3aed;font:inherit;cursor:pointer;margin:2px}
+html[data-theme="light"] .chip,html[data-theme="light"] .btn.secondary{background:#ede9fe;color:#3b0764}
+html[data-theme="light"] .chip.active,html[data-theme="light"] .btn{background:#6d28d9;color:#ffffff}
+html[data-theme="night"] .chip,html[data-theme="night"] .btn.secondary{background:#2e1065;color:#ede9fe;border-color:#a78bfa}
+html[data-theme="night"] .chip.active,html[data-theme="night"] .btn{background:#c4b5fd;color:#1e1033}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.readout{border-radius:10px;padding:10px}
+html[data-theme="light"] .readout{background:#f5f3ff;border:1px solid #ddd6fe}
+html[data-theme="night"] .readout{background:#1a2340;border:1px solid #2a3760}
+.ro-label,.ro-sub{display:block;font-size:.85rem}
+html[data-theme="light"] .ro-label,html[data-theme="light"] .ro-sub{color:#55507a}
+html[data-theme="night"] .ro-label,html[data-theme="night"] .ro-sub{color:#9fb0d0}
+.ro-value{display:block;font-size:1.2rem;font-weight:700}
+svg{max-width:100%;height:auto}
+.spectrum{height:28px;border-radius:8px;background:linear-gradient(90deg,#7c3aed,#2563eb,#16a34a,#f4c542,#dc2626)}
+.slider-labels{display:flex;justify-content:space-between;font-size:.85rem}
+html[data-theme="light"] .slider-labels{color:#55507a}
+html[data-theme="night"] .slider-labels{color:#9fb0d0}
+input[type=range]{width:100%;accent-color:#7c3aed}
+.bar{height:14px;border-radius:999px;overflow:hidden}
+html[data-theme="light"] .bar{background:#ede9fe}
+html[data-theme="night"] .bar{background:#2e1065}
+.bar>*{display:block;height:100%;background:#7c3aed}
+.popup-backdrop{position:fixed;inset:0;background:rgba(26,22,51,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
+.popup-backdrop[hidden]{display:none}
+.popup-box{border-radius:14px;max-width:560px;width:100%;padding:20px;max-height:85vh;overflow:auto}
+html[data-theme="light"] .popup-box{background:#ffffff;color:#1a1633}
+html[data-theme="night"] .popup-box{background:#141b31;color:#e8ecf6}
+</style>
 </head>
 <body><a class="skip-link" href="#main">Skip to main content</a>
+<div class="nb-theme-bar"><button type="button" class="nb-theme-toggle" aria-pressed="false">Night mode</button></div>
+<script>(function(){var b=document.querySelector('.nb-theme-toggle');if(!b)return;function s(){b.setAttribute('aria-pressed',document.documentElement.dataset.theme==='night'?'true':'false');}s();b.addEventListener('click',function(){var n=document.documentElement.dataset.theme!=='night';document.documentElement.dataset.theme=n?'night':'light';try{localStorage.setItem('nb-theme',n?'night':'light');}catch(e){}s();});})();</script>
 <header class="site-header">
   <h1>Photochemistry</h1>
   <p class="subtitle">Light in, chemistry out: an interactive simulator</p>
